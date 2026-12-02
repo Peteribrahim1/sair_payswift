@@ -184,7 +184,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       CustomTextField(
                         controller: _emailController,
                         label: 'Email',
-                        hint: 'johndoe@email.com',
+                        hint: 'peteribrahim@email.com',
                         keyboardType: TextInputType.emailAddress,
                         prefixIcon: Icons.email_outlined,
                       ),

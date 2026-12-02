@@ -175,12 +175,14 @@ class _CableTvScreenState extends State<CableTvScreen> {
     }
 
     setState(() => _isLoading = true);
+    final planAmount = _selectedCablePlan!['amount'] as double;
+    final totalAmount = planAmount + 100; // ₦100 convenience fee
     try {
       final result = await context.read<WalletProvider>().payCableTV(
             provider: _selectedProvider!,
             smartCardNumber: account,
             variationCode: _selectedCablePlan!['code'] as String,
-            amount: _selectedCablePlan!['amount'] as double,
+            amount: totalAmount,
             phone: phone,
           );
 
@@ -503,11 +505,16 @@ class _CableTvScreenState extends State<CableTvScreen> {
                       const SizedBox(height: 2),
                       Text(
                         _selectedCablePlan != null
-                                ? '₦${(_selectedCablePlan!['amount'] as double).toStringAsFixed(0)}'
-                                : '₦0',
+                            ? '₦${((_selectedCablePlan!['amount'] as double) + 100).toStringAsFixed(0)}'
+                            : '₦0',
                         style: AppTextStyles.headline1
                             .copyWith(color: Colors.white, fontSize: 20),
                       ),
+                      if (_selectedCablePlan != null)
+                        Text(
+                          'Incl. ₦100 convenience fee',
+                          style: const TextStyle(color: Colors.white54, fontSize: 10),
+                        ),
                     ],
                   ),
                   ElevatedButton(

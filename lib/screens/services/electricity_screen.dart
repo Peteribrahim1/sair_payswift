@@ -20,6 +20,8 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
   String? _selectedProvider;
   String? _verifiedName;
   String _meterType = 'prepaid';
+  String? _electricityToken; // token returned after successful payment
+
 
   final _accountController = TextEditingController(); // meter number
   final _amountController = TextEditingController(); // amount
@@ -120,8 +122,30 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
       setState(() => _isLoading = false);
 
       if (result['success'] == true) {
-        _showSuccess('₦${amount.toStringAsFixed(0)} electricity payment successful!');
-        Navigator.pop(context);
+        // Extract token from various possible response keys
+        final token = result['token'] ??
+            result['data']?['token'] ??
+            result['data']?['Token'] ??
+            result['Token'] ??
+            result['purchased_code'] ??
+            result['data']?['purchased_code'] ??
+            '';
+        // Extract units from various possible response keys
+        final units = result['units'] ??
+            result['data']?['units'] ??
+            result['data']?['Units'] ??
+            result['Units'] ??
+            result['creditToken'] ??
+            result['data']?['creditToken'] ??
+            '';
+        _showReceiptDialog(
+          amount: amount,
+          meterNumber: account,
+          customerName: _verifiedName ?? '',
+          provider: _selectedProvider!,
+          token: token.toString(),
+          units: units.toString(),
+        );
       } else {
         _showError(result['error'] ?? 'Payment failed');
       }
@@ -130,6 +154,146 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
       setState(() => _isLoading = false);
       _showError(e.toString().replaceFirst('Exception: ', ''));
     }
+  }
+
+  void _showReceiptDialog({
+    required double amount,
+    required String meterNumber,
+    required String customerName,
+    required String provider,
+    required String token,
+    required String units,
+  }) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.check_circle, color: Colors.green, size: 56),
+              const SizedBox(height: 12),
+              const Text('Payment Successful!',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 20),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.grey.shade100,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _receiptRow('Provider', provider),
+                    _receiptRow('Customer', customerName),
+                    _receiptRow('Meter No.', meterNumber),
+                    _receiptRow('Amount', '₦${amount.toStringAsFixed(0)}'),
+                    if (units.isNotEmpty && units != 'null') ...[
+                      const Divider(height: 20),
+                      const Text('Electricity Units',
+                          style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      const SizedBox(height: 6),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.blue.shade50,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.blue.shade200),
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.bolt, color: Colors.amber, size: 22),
+                            const SizedBox(width: 8),
+                            Text(
+                              '$units kWh',
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (token.isNotEmpty) ...[
+                      const Divider(height: 20),
+                      const Text('Electricity Token',
+                          style: TextStyle(fontSize: 12, color: Colors.grey)),
+                      const SizedBox(height: 6),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
+                        decoration: BoxDecoration(
+                          color: Colors.green.shade50,
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.green.shade300),
+                        ),
+                        child: SelectableText(
+                          token,
+                          style: const TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 3,
+                            color: Colors.black87,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text('Enter this token on your meter',
+                          style: TextStyle(fontSize: 11, color: Colors.grey),
+                          textAlign: TextAlign.center),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryDark,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () {
+                    Navigator.pop(ctx);
+                    Navigator.pop(context);
+                  },
+                  child: const Text('Done', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _receiptRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(label, style: const TextStyle(fontSize: 13, color: Colors.grey)),
+          Flexible(
+            child: Text(value,
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                textAlign: TextAlign.right),
+          ),
+        ],
+      ),
+    );
   }
 
   void _showError(String msg) {

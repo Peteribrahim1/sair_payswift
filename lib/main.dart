@@ -4,9 +4,13 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
+
 import 'providers/wallet_provider.dart';
 import 'providers/theme_provider.dart';
-import 'screens/splash/splash_screen.dart';
+import 'screens/auth/login_screen.dart';
+import 'screens/onboarding/onboarding_screen.dart';
 import 'core/theme/app_theme.dart';
 import 'services/api_service.dart';
 
@@ -26,7 +30,8 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 }
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   
   // Initialize Firebase
   try {
@@ -60,19 +65,36 @@ void main() async {
   // Initialize Google Mobile Ads SDK
   await MobileAds.instance.initialize();
 
+  // Determine initial route
+  final prefs = await SharedPreferences.getInstance();
+  final seenOnboarding = prefs.getBool('seen_onboarding') ?? false;
+
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => WalletProvider()),
         ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
-      child: const PaySwiftApp(),
+      child: PaySwiftApp(seenOnboarding: seenOnboarding),
     ),
   );
 }
 
-class PaySwiftApp extends StatelessWidget {
-  const PaySwiftApp({Key? key}) : super(key: key);
+class PaySwiftApp extends StatefulWidget {
+  final bool seenOnboarding;
+  const PaySwiftApp({Key? key, required this.seenOnboarding}) : super(key: key);
+
+  @override
+  State<PaySwiftApp> createState() => _PaySwiftAppState();
+}
+
+class _PaySwiftAppState extends State<PaySwiftApp> {
+  @override
+  void initState() {
+    super.initState();
+    // Remove the native splash screen once the app is ready to draw
+    FlutterNativeSplash.remove();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +106,7 @@ class PaySwiftApp extends StatelessWidget {
           themeMode: themeProvider.themeMode,
           theme: AppTheme.lightTheme,
           darkTheme: AppTheme.darkTheme,
-          home: const SplashScreen(),
+          home: widget.seenOnboarding ? const LoginScreen() : const OnboardingScreen(),
         );
       },
     );

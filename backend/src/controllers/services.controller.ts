@@ -283,13 +283,38 @@ export const payElectricity = async (req: AuthRequest, res: Response) => {
 
     try {
       // 2. Call VTPass
-      const { requestId } = await vtpassPayElectricity(serviceID, meterNumber, variationCode, rawAmount, phone);
-      
-      // 3. Complete and notify
-      await prisma.transaction.update({ where: { id: tx.id }, data: { reference: requestId } });
+      const { requestId, response: vtpassResponse } = await vtpassPayElectricity(serviceID, meterNumber, variationCode, rawAmount, phone);
+
+      // 3. Extract token and units from VTPass response
+      const vtContent = vtpassResponse?.content?.transactions ?? vtpassResponse?.content ?? {};
+      const electricityToken: string = (
+        vtContent?.token ?? vtContent?.Token ??
+        vtpassResponse?.token ?? vtpassResponse?.purchased_code ?? ''
+      ).toString();
+      const electricityUnits: string = (
+        vtContent?.units ?? vtContent?.Units ??
+        vtContent?.unit ?? vtContent?.Unit ??
+        vtpassResponse?.units ?? ''
+      ).toString();
+
+      // 4. Save reference, token and units to transaction
+      await prisma.transaction.update({
+        where: { id: tx.id },
+        data: {
+          reference: requestId,
+          token: electricityToken || null,
+          units: electricityUnits || null,
+        },
+      });
       const user = await completeTransaction(userId, tx.id, 'Transaction Successful', `₦${rawAmount} electricity payment for meter ${meterNumber} (${provider})`);
-      
-      res.json({ success: true, balance: user?.balance, transaction: { ...tx, status: 'COMPLETED', reference: requestId } });
+
+      res.json({
+        success: true,
+        balance: user?.balance,
+        token: electricityToken,
+        units: electricityUnits,
+        transaction: { ...tx, status: 'COMPLETED', reference: requestId, token: electricityToken, units: electricityUnits },
+      });
     } catch (apiError: any) {
       // Refund if VTPass fails
       await refundWalletAndFailTx(userId, totalCharge, tx.id);

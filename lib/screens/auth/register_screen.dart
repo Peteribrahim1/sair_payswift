@@ -141,7 +141,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Join Sair to start managing your payments.',
+                      'Join GreenRain to start managing your payments.',
                       style: AppTextStyles.body.copyWith(
                         color: Colors.white70,
                       ),
@@ -173,7 +173,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       CustomTextField(
                         controller: _firstNameController,
                         label: 'First Name',
-                        hint: 'John',
+                        hint: 'Ibrahim',
                         keyboardType: TextInputType.name,
                         prefixIcon: Icons.person_outline,
                       ),
@@ -181,7 +181,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       CustomTextField(
                         controller: _lastNameController,
                         label: 'Last Name',
-                        hint: 'Doe',
+                        hint: 'Peter',
                         keyboardType: TextInputType.name,
                         prefixIcon: Icons.person_outline,
                       ),
@@ -189,7 +189,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       CustomTextField(
                         controller: _phoneController,
                         label: 'Phone Number',
-                        hint: '08012345678',
+                        hint: '08055579520',
                         keyboardType: TextInputType.phone,
                         prefixIcon: Icons.phone_outlined,
                       ),
