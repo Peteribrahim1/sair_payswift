@@ -3,10 +3,10 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 
 class ApiService {
-  // Local Backend URL (for Android Emulator sandbox testing)
-  // static const String baseUrl = 'http://10.0.2.2:3000/api';
-  // Use live Render backend
+  // Live Render backend (live VTPass keys configured on Render)
   static const String baseUrl = 'https://sair-payswift.onrender.com/api';
+  // Local backend for Android Emulator testing (VTPass sandbox)
+  // static const String baseUrl = 'http://10.0.2.2:3000/api';
 
   static String? _token;
 
@@ -329,12 +329,17 @@ class ApiService {
   static Future<Map<String, dynamic>> verifyMeter({
     required String provider,
     required String meterNumber,
+    String meterType = 'prepaid',
   }) async {
     final response = await http.post(
       Uri.parse('$baseUrl/services/verify-meter'),
       headers: _headers,
-      body: jsonEncode({'provider': provider, 'meterNumber': meterNumber}),
-    );
+      body: jsonEncode({
+        'provider': provider,
+        'meterNumber': meterNumber,
+        'meterType': meterType,
+      }),
+    ).timeout(const Duration(seconds: 45));
     return _handleResponse(response);
   }
 

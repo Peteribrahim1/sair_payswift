@@ -48,6 +48,8 @@ class TransactionDetailsScreen extends StatelessWidget {
     final phone     = transaction['phone'] as String?;
     final network   = transaction['network'] as String?;
     final reference = transaction['reference'] as String?;
+    final units     = transaction['units'] as String?;
+    final token     = transaction['token'] as String?;
 
     // Fallback ref display
     final String displayRef = reference != null && reference.isNotEmpty
@@ -136,6 +138,20 @@ class TransactionDetailsScreen extends StatelessWidget {
                     _buildRow('Recipient Phone', phone),
                   if (network != null && network.isNotEmpty)
                     _buildRow('Network / Provider', network),
+                  if (units != null && units.isNotEmpty && units != 'null')
+                    _buildRow(
+                        'Units',
+                        units.toLowerCase().contains('kwh')
+                            ? units
+                            : '$units kWh'),
+                  if (token != null && token.isNotEmpty)
+                    _buildRow('Token', token,
+                        valueStyle: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            fontFamily: 'monospace'),
+                        copyable: true,
+                        context: context),
                   if (reference != null && reference.isNotEmpty)
                     _buildRow('VTPass Ref', reference,
                         valueStyle: const TextStyle(

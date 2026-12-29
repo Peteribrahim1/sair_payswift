@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 
@@ -12,7 +11,7 @@ import 'providers/theme_provider.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/onboarding/onboarding_screen.dart';
 import 'core/theme/app_theme.dart';
-import 'services/api_service.dart';
+import 'services/ads_service.dart';
 
 // Handle background messages
 @pragma('vm:entry-point')
@@ -32,7 +31,27 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
-  
+
+  // Determine initial route
+  final prefs = await SharedPreferences.getInstance();
+  final seenOnboarding = prefs.getBool('seen_onboarding') ?? false;
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => WalletProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+      ],
+      child: PaySwiftApp(seenOnboarding: seenOnboarding),
+    ),
+  );
+
+  // Third-party services must not block the first frame, otherwise a slow or
+  // failing Firebase/AdMob init leaves the native splash on screen forever.
+  _initServices();
+}
+
+Future<void> _initServices() async {
   // Initialize Firebase
   try {
     await Firebase.initializeApp(
@@ -53,31 +72,8 @@ void main() async {
   } catch (e) {
     debugPrint("Firebase init failed: $e");
   }
-  
-  // Set up AdMob request configuration with test devices to prevent invalid traffic bans
-  final requestConfiguration = RequestConfiguration(
-    testDeviceIds: [
-      "33BE2250B7D69D358ACF75E4D0F4D373", // Example Android Emulator ID
-    ],
-  );
-  await MobileAds.instance.updateRequestConfiguration(requestConfiguration);
-  
-  // Initialize Google Mobile Ads SDK
-  await MobileAds.instance.initialize();
 
-  // Determine initial route
-  final prefs = await SharedPreferences.getInstance();
-  final seenOnboarding = prefs.getBool('seen_onboarding') ?? false;
-
-  runApp(
-    MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => WalletProvider()),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-      ],
-      child: PaySwiftApp(seenOnboarding: seenOnboarding),
-    ),
-  );
+  await initAds();
 }
 
 class PaySwiftApp extends StatefulWidget {

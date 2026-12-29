@@ -17,8 +17,9 @@ class ElectricityScreen extends StatefulWidget {
 class _ElectricityScreenState extends State<ElectricityScreen> {
   bool _isLoading = false;
   bool _isVerifying = false;
+  bool _meterVerified = false;
   String? _selectedProvider;
-  String? _verifiedName;
+  String _verifiedName = '';
   String _meterType = 'prepaid';
   String? _electricityToken; // token returned after successful payment
 
@@ -61,25 +62,40 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
 
     setState(() {
       _isVerifying = true;
-      _verifiedName = null;
+      _meterVerified = false;
+      _verifiedName = '';
     });
     try {
       final info = await ApiService.verifyMeter(
         provider: _selectedProvider!,
         meterNumber: meterNum,
+        meterType: _meterType,
       );
       if (!mounted) return;
-      final name = info['info']?['Customer_Name'] ??
-          info['info']?['name'] ??
-          info['Customer_Name'] ??
-          '';
+      final result = info['info'];
+      // Older backend builds pass VTPass rejections through as HTTP 200 with an
+      // `error` field, so only trust a payload that has no error flag.
+      final error = result is Map ? result['error'] : null;
+      if ((error != null && error.toString().isNotEmpty) ||
+          (result is Map && result['WrongBillersCode'] == true)) {
+        setState(() => _isVerifying = false);
+        _showError(error?.toString() ?? 'Meter number could not be verified');
+        return;
+      }
+      final name = (result is Map
+              ? (result['Customer_Name'] ?? result['name'] ?? '')
+              : '')
+          .toString()
+          .trim();
       setState(() {
-        _verifiedName = name.toString().isNotEmpty ? name.toString() : null;
+        _verifiedName = name;
+        _meterVerified = true;
         _isVerifying = false;
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _isVerifying = false);
+      _showError(e.toString().replaceFirst('Exception: ', ''));
     }
   }
 
@@ -93,7 +109,7 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
       _showError('Please enter your meter number');
       return;
     }
-    if (_verifiedName == null) {
+    if (!_meterVerified) {
       _showError('Please verify your meter number first to ensure it is correct');
       return;
     }
@@ -141,7 +157,7 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
         _showReceiptDialog(
           amount: amount,
           meterNumber: account,
-          customerName: _verifiedName ?? '',
+          customerName: _verifiedName,
           provider: _selectedProvider!,
           token: token.toString(),
           units: units.toString(),
@@ -190,7 +206,8 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     _receiptRow('Provider', provider),
-                    _receiptRow('Customer', customerName),
+                    if (customerName.isNotEmpty)
+                      _receiptRow('Customer', customerName),
                     _receiptRow('Meter No.', meterNumber),
                     _receiptRow('Amount', '₦${amount.toStringAsFixed(0)}'),
                     if (units.isNotEmpty && units != 'null') ...[
@@ -212,7 +229,9 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
                             const Icon(Icons.bolt, color: Colors.amber, size: 22),
                             const SizedBox(width: 8),
                             Text(
-                              '$units kWh',
+                              units.toLowerCase().contains('kwh')
+                                  ? units
+                                  : '$units kWh',
                               style: const TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.bold,
@@ -342,7 +361,8 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
                             setState(() {
                               _selectedProvider = p;
                               _accountController.clear();
-                              _verifiedName = null;
+                              _meterVerified = false;
+                              _verifiedName = '';
                             });
                             Navigator.pop(context);
                           },
@@ -390,15 +410,18 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
               controller: _accountController,
               keyboardType: TextInputType.number,
               onChanged: (_) {
-                if (_verifiedName != null) {
-                  setState(() => _verifiedName = null);
+                if (_meterVerified) {
+                  setState(() {
+                    _meterVerified = false;
+                    _verifiedName = '';
+                  });
                 }
               },
             ),
 
             // Meter verification block
             const SizedBox(height: 12),
-            if (_verifiedName == null)
+            if (!_meterVerified)
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
@@ -434,13 +457,20 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
                         children: [
                           Text('Meter Verified', style: TextStyle(fontSize: 12, color: Colors.green.shade700)),
                           const SizedBox(height: 2),
-                          Text(_verifiedName!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                          Text(
+                              _verifiedName.isEmpty
+                                  ? 'Meter number confirmed'
+                                  : _verifiedName,
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                         ],
                       ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.edit, size: 18, color: Colors.grey),
-                      onPressed: () => setState(() => _verifiedName = null),
+                      onPressed: () => setState(() {
+                        _meterVerified = false;
+                        _verifiedName = '';
+                      }),
                     )
                   ],
                 ),
@@ -495,10 +525,12 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
                       color: Colors.green, shape: BoxShape.circle),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  'Powered by VTPass — Real payment processing',
-                  style: AppTextStyles.bodySecondary
-                      .copyWith(color: Colors.green.shade700, fontSize: 12),
+                Expanded(
+                  child: Text(
+                    'Powered by VTPass — Real payment processing',
+                    style: AppTextStyles.bodySecondary
+                        .copyWith(color: Colors.green.shade700, fontSize: 12),
+                  ),
                 ),
               ]),
             ),
@@ -560,7 +592,13 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
   Widget _buildMeterTypeChip(String value, String label) {
     final isSelected = _meterType == value;
     return GestureDetector(
-      onTap: () => setState(() => _meterType = value),
+      onTap: () => setState(() {
+        if (_meterType != value) {
+          _meterType = value;
+          _meterVerified = false;
+          _verifiedName = '';
+        }
+      }),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),

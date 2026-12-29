@@ -8,6 +8,7 @@ import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../../core/utils/snackbar_utils.dart';
 import '../../services/api_service.dart';
+import '../../services/ads_service.dart';
 import 'news_detail_screen.dart';
 import '../services/convert_airtime_screen.dart';
 
@@ -73,7 +74,9 @@ class _NewsScreenState extends State<NewsScreen> {
     }
   }
 
-  void _loadAdMobBanners(int count) {
+  Future<void> _loadAdMobBanners(int count) async {
+    await initAds();
+    if (!mounted) return;
     for (int i = 0; i < count; i++) {
       final banner = BannerAd(
         adUnitId: _bannerAdUnitId,
