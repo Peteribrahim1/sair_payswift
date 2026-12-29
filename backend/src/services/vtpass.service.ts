@@ -171,17 +171,33 @@ export async function vtpassGetCablePlans(serviceID: string): Promise<any[]> {
   return data?.content?.varations ?? data?.content?.variations ?? [];
 }
 
-/** Verify smart card / IUC number before payment */
+/**
+ * Verify a meter number or smart card / IUC number before payment.
+ * VTPass reports a rejected number with code "000" and an `error` field inside
+ * `content`, so we inspect the payload and throw its message instead of
+ * returning it as if verification succeeded.
+ */
 export async function vtpassVerifySmartCard(
   serviceID: string,
-  smartCardNumber: string
+  billersCode: string,
+  type?: 'prepaid' | 'postpaid'
 ): Promise<any> {
+  const payload: Record<string, string> = { serviceID, billersCode };
+  if (type) payload.type = type;
   const { data } = await axios.post(
     `${BASE_URL}/merchant-verify`,
-    { serviceID, billersCode: smartCardNumber },
+    payload,
     { headers: POST_HEADERS }
   );
-  return data?.content ?? data;
+  const info = data?.content ?? data;
+  if (data?.code !== '000' || info?.WrongBillersCode === true || info?.error) {
+    throw new Error(
+      info?.error ||
+        data?.response_description ||
+        'Unable to verify the number provided'
+    );
+  }
+  return info;
 }
 
 /** Pay cable TV (DSTV, GOTV, StarTimes, Showmax) */

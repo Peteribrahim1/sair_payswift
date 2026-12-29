@@ -142,16 +142,23 @@ export const verifySmartCard = async (req: AuthRequest, res: Response) => {
 
 // ─── POST /api/services/verify-meter ─────────────────────────────────────────
 export const verifyMeter = async (req: AuthRequest, res: Response) => {
-  const { provider, meterNumber } = req.body;
+  const { provider, meterNumber, meterType } = req.body;
   const serviceID = ELECTRICITY_SERVICE_IDS[provider];
   if (!serviceID) return res.status(400).json({ error: `Unknown provider: ${provider}` });
+  if (!meterNumber) return res.status(400).json({ error: 'Meter number is required' });
 
   try {
-    const info = await vtpassVerifySmartCard(serviceID, meterNumber);
+    const type = meterType === 'postpaid' ? 'postpaid' : 'prepaid';
+    const info = await vtpassVerifySmartCard(serviceID, meterNumber, type);
     res.json({ info });
   } catch (error: any) {
     console.error('verifyMeter error:', error.message);
-    res.status(500).json({ error: 'Failed to verify meter number' });
+    const msg =
+      error?.response?.data?.content?.error ||
+      error?.response?.data?.response_description ||
+      error.message ||
+      'Failed to verify meter number';
+    res.status(400).json({ error: msg });
   }
 };
 
