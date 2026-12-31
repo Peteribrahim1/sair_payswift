@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { prisma } from '../prisma';
 import * as admin from 'firebase-admin';
+import { vtpassRequery } from '../services/vtpass.service';
 
 // Simple middleware/helper to check admin passcode header
 const verifyAdminPasscode = (req: Request): boolean => {
@@ -49,6 +50,53 @@ export const getAdminTransactions = async (req: Request, res: Response) => {
   } catch (error) {
     console.error('getAdminTransactions error:', error);
     res.status(500).json({ error: 'Internal server error.' });
+  }
+};
+
+export const requeryTransaction = async (req: Request, res: Response) => {
+  if (!verifyAdminPasscode(req)) return res.status(401).json({ error: 'Unauthorized' });
+
+  const { id } = req.params;
+  try {
+    const tx = await prisma.transaction.findUnique({ where: { id } });
+    if (!tx) return res.status(404).json({ error: 'Transaction not found' });
+    if (!tx.reference) return res.status(400).json({ error: 'Transaction has no VTPass reference' });
+
+    const data = await vtpassRequery(tx.reference);
+    if (data?.code !== '000') {
+      return res.status(400).json({
+        error: data?.response_description || `VTPass requery returned code ${data?.code || 'unknown'}`,
+      });
+    }
+
+    const content = data?.content ?? {};
+    const vtTx = content?.transactions ?? content;
+
+    const tokenRaw = vtTx?.token ?? vtTx?.Token ?? content?.token ?? data?.token ?? data?.purchased_code ?? vtTx?.purchased_code ?? '';
+    const unitsRaw = vtTx?.units ?? vtTx?.Units ?? vtTx?.unit ?? vtTx?.Unit ?? content?.units ?? data?.units ?? '';
+    const token = tokenRaw.toString().trim();
+    const units = unitsRaw.toString().replace(/kwh/ig, '').trim();
+
+    const updates: { token?: string; units?: string } = {};
+    if (token) updates.token = token;
+    if (units) updates.units = units;
+
+    const updated = Object.keys(updates).length
+      ? await prisma.transaction.update({ where: { id }, data: updates })
+      : tx;
+
+    res.json({
+      success: true,
+      code: data?.code,
+      description: data?.response_description,
+      token: updated.token || '',
+      units: updated.units || '',
+      transaction: updated,
+    });
+  } catch (error: any) {
+    console.error('requeryTransaction error:', error?.response?.data || error.message);
+    const msg = error?.response?.data?.response_description || error.message || 'Requery failed';
+    res.status(502).json({ error: msg });
   }
 };
 

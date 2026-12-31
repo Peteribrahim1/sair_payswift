@@ -413,7 +413,7 @@ function renderTransactions() {
   });
 
   if (filtered.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-secondary);">No transaction records match filters.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center; color: var(--text-secondary);">No transaction records match filters.</td></tr>';
     return;
   }
 
@@ -421,6 +421,8 @@ function renderTransactions() {
     const date = new Date(tx.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
     const amountSign = tx.type === 'CONVERT_AIRTIME' || tx.type === 'FUND' ? '+' : '-';
     const amountColor = tx.type === 'CONVERT_AIRTIME' || tx.type === 'FUND' ? 'var(--color-resolved)' : 'var(--text-main)';
+    const unitsText = tx.units ? (/kwh/i.test(tx.units) ? tx.units : `${tx.units} kWh`) : '';
+    const canRequery = (tx.type === 'ELECTRICITY' || tx.type === 'CABLE_TV') && tx.reference;
     
     const tr = document.createElement('tr');
     tr.innerHTML = `
@@ -433,14 +435,59 @@ function renderTransactions() {
       <td style="font-weight: 700; font-size: 12px;">${tx.type}</td>
       <td style="font-weight: bold; color: ${amountColor}; font-family: var(--font-display);">${amountSign}₦${tx.amount.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td>
       <td>${tx.phone || tx.network || 'N/A'}</td>
-      <td style="font-family: monospace; font-size: 12px; color: var(--text-secondary);">${tx.reference || 'N/A'}</td>
+      <td style="font-family: monospace; font-size: 12px; color: var(--text-secondary);">
+        ${tx.reference || 'N/A'}
+        ${unitsText ? `<div style="margin-top: 3px; color: var(--text-main); font-weight: 700;">${escHtml(unitsText)}</div>` : ''}
+        ${tx.token ? `<div style="margin-top: 2px; color: var(--text-main); word-break: break-all;">Token: ${escHtml(tx.token)}</div>` : ''}
+      </td>
       <td>
         <span class="status-badge ${tx.status.toLowerCase()}">${tx.status}</span>
       </td>
       <td style="font-size: 12px; color: var(--text-secondary);">${date}</td>
+      <td>
+        ${canRequery
+          ? `<button class="btn btn-sm" onclick="requeryTransaction('${tx.id}', this)" style="background: #2980b9; color: white; white-space: nowrap;">Requery</button>`
+          : '<span style="color: var(--text-secondary); font-size: 12px;">—</span>'}
+      </td>
     `;
     tbody.appendChild(tr);
   });
+}
+
+const escHtml = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function requeryTransaction(id, btn) {
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = 'Checking...';
+  try {
+    const res = await fetch(`${API_BASE}/admin/transactions/${id}/requery`, {
+      method: 'POST',
+      headers: getHeaders(),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) throw new Error(data.error || 'Requery failed');
+
+    const idx = transactionsCache.findIndex(t => t.id === id);
+    if (idx >= 0) {
+      const cached = transactionsCache[idx];
+      transactionsCache[idx] = data.transaction
+        ? { ...cached, ...data.transaction, user: cached.user }
+        : { ...cached, units: data.units || cached.units, token: data.token || cached.token };
+    }
+    renderTransactions();
+
+    const lines = [`VTPass requery: ${data.description || 'Success'} (code ${data.code})`];
+    if (data.units) lines.push(`Units: ${data.units} kWh`);
+    if (data.token) lines.push(`Token: ${data.token}`);
+    if (!data.units && !data.token) lines.push('No token or units were returned for this transaction.');
+    alert(lines.join('\n'));
+  } catch (error) {
+    console.error('Requery error:', error);
+    alert('Requery failed: ' + error.message);
+    btn.disabled = false;
+    btn.innerHTML = original;
+  }
 }
 
 txSearch.addEventListener('input', renderTransactions);

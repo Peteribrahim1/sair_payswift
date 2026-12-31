@@ -299,6 +299,21 @@ class ApiService {
     return _handleResponse(response);
   }
 
+  /// Fetches the configured bill convenience fee (set in admin pricing settings)
+  static Future<double> getBillConvenienceFee() async {
+    try {
+      final response = await http.get(
+        Uri.parse('$baseUrl/services/fees'),
+        headers: _headers,
+      ).timeout(const Duration(seconds: 15));
+      final data = _handleResponse(response);
+      return (data['billConvenienceFee'] as num?)?.toDouble() ?? 50.0;
+    } catch (e) {
+      debugPrint('Failed to load service fees: $e');
+      return 50.0;
+    }
+  }
+
   // ─── Cable TV ─────────────────────────────────────────────────────────────
 
   /// Fetches live subscription plans for a cable provider

@@ -18,8 +18,10 @@ class _CableTvScreenState extends State<CableTvScreen> {
   bool _isLoading = false;
   bool _isVerifying = false;
   bool _loadingPlans = false;
+  bool _cardVerified = false;
   String? _selectedProvider;
-  String? _verifiedName; // customer name from smart card verification
+  String _verifiedName = ''; // customer name from smart card verification
+  double _convenienceFee = 50.0; // configured bill fee, loaded from backend
 
   // Cable TV plan selection
   List<Map<String, dynamic>> _cablePlans = [];
@@ -36,6 +38,13 @@ class _CableTvScreenState extends State<CableTvScreen> {
     super.initState();
     _selectedProvider = _cableProviders.first;
     _loadCablePlans(_selectedProvider!);
+    _loadFees();
+  }
+
+  Future<void> _loadFees() async {
+    final fee = await ApiService.getBillConvenienceFee();
+    if (!mounted) return;
+    setState(() => _convenienceFee = fee);
   }
 
   @override
@@ -89,9 +98,10 @@ class _CableTvScreenState extends State<CableTvScreen> {
         if (_cablePlans.isNotEmpty) _selectedCablePlan = _cablePlans.first;
         _loadingPlans = false;
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _loadingPlans = false);
+      _showError(e.toString().replaceFirst('Exception: ', ''));
     }
   }
 
@@ -128,7 +138,8 @@ class _CableTvScreenState extends State<CableTvScreen> {
 
     setState(() {
       _isVerifying = true;
-      _verifiedName = null;
+      _cardVerified = false;
+      _verifiedName = '';
     });
     try {
       final info = await ApiService.verifySmartCard(
@@ -136,17 +147,30 @@ class _CableTvScreenState extends State<CableTvScreen> {
         smartCardNumber: cardNum,
       );
       if (!mounted) return;
-      final name = info['info']?['Customer_Name'] ??
-          info['info']?['name'] ??
-          info['Customer_Name'] ??
-          '';
+      final result = info['info'];
+      // Older backend builds pass VTPass rejections through as HTTP 200 with an
+      // `error` field, so only trust a payload that has no error flag.
+      final error = result is Map ? result['error'] : null;
+      if ((error != null && error.toString().isNotEmpty) ||
+          (result is Map && result['WrongBillersCode'] == true)) {
+        setState(() => _isVerifying = false);
+        _showError(error?.toString() ?? 'Smart card number could not be verified');
+        return;
+      }
+      final name = (result is Map
+              ? (result['Customer_Name'] ?? result['name'] ?? '')
+              : '')
+          .toString()
+          .trim();
       setState(() {
-        _verifiedName = name.toString().isNotEmpty ? name.toString() : null;
+        _verifiedName = name;
+        _cardVerified = true;
         _isVerifying = false;
       });
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       setState(() => _isVerifying = false);
+      _showError(e.toString().replaceFirst('Exception: ', ''));
     }
   }
 
@@ -160,7 +184,7 @@ class _CableTvScreenState extends State<CableTvScreen> {
       _showError('Please enter your smart card number');
       return;
     }
-    if (_verifiedName == null) {
+    if (!_cardVerified) {
       _showError('Please verify your smart card number first to ensure it is correct');
       return;
     }
@@ -176,13 +200,12 @@ class _CableTvScreenState extends State<CableTvScreen> {
 
     setState(() => _isLoading = true);
     final planAmount = _selectedCablePlan!['amount'] as double;
-    final totalAmount = planAmount + 100; // ₦100 convenience fee
     try {
       final result = await context.read<WalletProvider>().payCableTV(
             provider: _selectedProvider!,
             smartCardNumber: account,
             variationCode: _selectedCablePlan!['code'] as String,
-            amount: totalAmount,
+            amount: planAmount,
             phone: phone,
           );
 
@@ -247,7 +270,8 @@ class _CableTvScreenState extends State<CableTvScreen> {
                           onTap: () {
                             setState(() {
                               _selectedProvider = p;
-                              _verifiedName = null;
+                              _cardVerified = false;
+                              _verifiedName = '';
                               _accountController.clear();
                               _selectedCablePlan = null;
                               _cablePlans = [];
@@ -266,7 +290,11 @@ class _CableTvScreenState extends State<CableTvScreen> {
   }
 
   void _showCablePlanPicker() {
-    if (_loadingPlans || _cablePlans.isEmpty) return;
+    if (_loadingPlans) return;
+    if (_cablePlans.isEmpty) {
+      if (_selectedProvider != null) _loadCablePlans(_selectedProvider!);
+      return;
+    }
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -357,11 +385,19 @@ class _CableTvScreenState extends State<CableTvScreen> {
               hint: 'Enter smart card number',
               controller: _accountController,
               keyboardType: TextInputType.number,
+              onChanged: (_) {
+                if (_cardVerified) {
+                  setState(() {
+                    _cardVerified = false;
+                    _verifiedName = '';
+                  });
+                }
+              },
             ),
 
             // Smart card verification block
             const SizedBox(height: 12),
-            if (_verifiedName == null)
+            if (!_cardVerified)
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
@@ -397,13 +433,20 @@ class _CableTvScreenState extends State<CableTvScreen> {
                         children: [
                           Text('Card Verified', style: TextStyle(fontSize: 12, color: Colors.green.shade700)),
                           const SizedBox(height: 2),
-                          Text(_verifiedName!, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                          Text(
+                              _verifiedName.isEmpty
+                                  ? 'Smart card number confirmed'
+                                  : _verifiedName,
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                         ],
                       ),
                     ),
                     IconButton(
                       icon: const Icon(Icons.edit, size: 18, color: Colors.grey),
-                      onPressed: () => setState(() => _verifiedName = null),
+                      onPressed: () => setState(() {
+                        _cardVerified = false;
+                        _verifiedName = '';
+                      }),
                     )
                   ],
                 ),
@@ -505,14 +548,14 @@ class _CableTvScreenState extends State<CableTvScreen> {
                       const SizedBox(height: 2),
                       Text(
                         _selectedCablePlan != null
-                            ? '₦${((_selectedCablePlan!['amount'] as double) + 100).toStringAsFixed(0)}'
+                            ? '₦${((_selectedCablePlan!['amount'] as double) + _convenienceFee).toStringAsFixed(0)}'
                             : '₦0',
                         style: AppTextStyles.headline1
                             .copyWith(color: Colors.white, fontSize: 20),
                       ),
                       if (_selectedCablePlan != null)
                         Text(
-                          'Incl. ₦100 convenience fee',
+                          'Incl. ₦${_convenienceFee.toStringAsFixed(0)} convenience fee',
                           style: const TextStyle(color: Colors.white54, fontSize: 10),
                         ),
                     ],

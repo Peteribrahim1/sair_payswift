@@ -52,6 +52,7 @@ import {
   payCableTV,
   getDataPlans,
   getCablePlans,
+  getServiceFees,
   verifySmartCard,
   verifyMeter,
   convertAirtime,
@@ -70,6 +71,7 @@ import { createTicket, aiChat } from './controllers/support.controller';
 import {
   getAdminUsers,
   getAdminTransactions,
+  requeryTransaction,
   getAdminTickets,
   resolveAdminTicket,
   getPendingAirtime,
@@ -166,6 +168,7 @@ app.post('/api/services/convert-airtime', authenticate, purchaseLimiter, convert
 app.get('/api/services/data-plans/:network', authenticate, getDataPlans);
 app.get('/api/services/sme-data-plans/:network', authenticate, getSmePlans);
 app.get('/api/services/cable-plans/:provider', authenticate, getCablePlans);
+app.get('/api/services/fees', authenticate, getServiceFees);
 
 // Smart card / Meter verification
 app.post('/api/services/verify-smartcard', authenticate, verifySmartCard);
@@ -236,6 +239,7 @@ app.post('/api/support/ticket', authenticate, createTicket);
 app.post('/api/support/ai-chat', authenticate, aiChat);
 app.get('/api/admin/users', getAdminUsers);
 app.get('/api/admin/transactions', getAdminTransactions);
+app.post('/api/admin/transactions/:id/requery', requeryTransaction);
 app.get('/api/admin/tickets', getAdminTickets);
 app.put('/api/admin/tickets/:id/resolve', resolveAdminTicket);
 app.get('/api/admin/airtime', getPendingAirtime);

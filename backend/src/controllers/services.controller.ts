@@ -125,18 +125,35 @@ export const getCablePlans = async (req: AuthRequest, res: Response) => {
   }
 };
 
+// ─── GET /api/services/fees ──────────────────────────────────────────────────
+export const getServiceFees = async (_req: Request, res: Response) => {
+  try {
+    const config = await prisma.appConfig.findUnique({ where: { id: 'global-config' } });
+    res.json({ billConvenienceFee: config?.billConvenienceFee ?? 50 });
+  } catch (error: any) {
+    console.error('getServiceFees error:', error.message);
+    res.status(500).json({ error: 'Failed to load service fees' });
+  }
+};
+
 // ─── POST /api/services/verify-smartcard ─────────────────────────────────────
 export const verifySmartCard = async (req: AuthRequest, res: Response) => {
   const { provider, smartCardNumber } = req.body;
   const serviceID = CABLE_SERVICE_IDS[provider];
   if (!serviceID) return res.status(400).json({ error: `Unknown provider: ${provider}` });
+  if (!smartCardNumber) return res.status(400).json({ error: 'Smart card number is required' });
 
   try {
     const info = await vtpassVerifySmartCard(serviceID, smartCardNumber);
     res.json({ info });
   } catch (error: any) {
     console.error('verifySmartCard error:', error.message);
-    res.status(500).json({ error: 'Failed to verify smart card' });
+    const msg =
+      error?.response?.data?.content?.error ||
+      error?.response?.data?.response_description ||
+      error.message ||
+      'Failed to verify smart card';
+    res.status(400).json({ error: msg });
   }
 };
 
