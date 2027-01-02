@@ -86,15 +86,22 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     final notification = _notifications[index];
                     debugPrint('NOTIF_KEYS: ${notification.keys.toList()}');
                     final isRead = notification['read'] == true;
+                    final isDark = Theme.of(context).brightness == Brightness.dark;
                     return Card(
-                      color: isRead ? Theme.of(context).cardColor : AppColors.secondaryDark.withOpacity(0.1),
+                      color: isRead
+                          ? Theme.of(context).cardColor
+                          : (isDark
+                              ? AppColors.secondaryDark
+                              : AppColors.secondaryDark.withOpacity(0.1)),
                       elevation: isRead ? 0 : 2,
                       margin: const EdgeInsets.only(bottom: 12),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       child: ListTile(
                         onTap: isRead ? null : () => _markAsRead(notification['id'], index),
                         leading: CircleAvatar(
-                          backgroundColor: isRead ? Colors.grey.shade300 : AppColors.buttonColor,
+                          backgroundColor: isRead
+                              ? (isDark ? Colors.white24 : Colors.grey.shade300)
+                              : AppColors.buttonColor,
                           child: Icon(
                             isRead ? Icons.notifications_none : Icons.notifications_active,
                             color: isRead ? Colors.grey : Colors.white,

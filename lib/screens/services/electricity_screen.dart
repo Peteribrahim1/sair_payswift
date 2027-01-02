@@ -199,7 +199,7 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade100,
+                  color: AppColors.softFill(ctx),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
@@ -353,8 +353,8 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
                     .map((p) => ListTile(
                           title: Text(p, style: AppTextStyles.body),
                           leading: _selectedProvider == p
-                              ? const Icon(Icons.check_circle,
-                                  color: AppColors.primaryDark)
+                              ? Icon(Icons.check_circle,
+                                  color: AppColors.accent(context))
                               : const Icon(Icons.circle_outlined,
                                   color: Colors.grey),
                           onTap: () {
@@ -432,8 +432,8 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
                   label: Text(_isVerifying ? 'Verifying Meter...' : 'Verify Meter Number'),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    foregroundColor: AppColors.primaryDark,
-                    side: const BorderSide(color: AppColors.primaryDark, width: 1.5),
+                    foregroundColor: AppColors.accent(context),
+                    side: BorderSide(color: AppColors.accent(context), width: 1.5),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                 ),
@@ -443,9 +443,9 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.green.shade50,
+                  color: AppColors.successFill(context),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.green.shade200),
+                  border: Border.all(color: AppColors.successBorder(context)),
                 ),
                 child: Row(
                   children: [
@@ -455,7 +455,7 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Meter Verified', style: TextStyle(fontSize: 12, color: Colors.green.shade700)),
+                          Text('Meter Verified', style: TextStyle(fontSize: 12, color: AppColors.successText(context))),
                           const SizedBox(height: 2),
                           Text(
                               _verifiedName.isEmpty
@@ -529,7 +529,7 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
                   child: Text(
                     'Powered by VTPass — Real payment processing',
                     style: AppTextStyles.bodySecondary
-                        .copyWith(color: Colors.green.shade700, fontSize: 12),
+                        .copyWith(color: AppColors.successText(context), fontSize: 12),
                   ),
                 ),
               ]),
@@ -603,15 +603,16 @@ class _ElectricityScreenState extends State<ElectricityScreen> {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
         decoration: BoxDecoration(
-          color:
-              isSelected ? AppColors.primaryDark : Theme.of(context).cardColor,
+          color: isSelected ? AppColors.accent(context) : Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(20),
-          border: isSelected ? null : Border.all(color: Colors.grey.shade300),
+          border: isSelected ? null : Border.all(color: AppColors.softBorder(context)),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : Colors.grey,
+            color: isSelected
+                ? (AppColors.isDark(context) ? const Color(0xFF042F2E) : Colors.white)
+                : (AppColors.isDark(context) ? Colors.white70 : Colors.grey),
             fontWeight: FontWeight.w600,
             fontSize: 13,
           ),

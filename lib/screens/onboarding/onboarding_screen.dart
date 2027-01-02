@@ -119,6 +119,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   }
 
   Widget _buildPage(OnboardingData data) {
+    final isDark = AppColors.isDark(context);
+    final pageColor = isDark && data.color == AppColors.primaryDark
+        ? AppColors.accent(context)
+        : data.color;
     return Container(
       padding: const EdgeInsets.all(40),
       decoration: BoxDecoration(
@@ -126,8 +130,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            data.color.withOpacity(0.05),
-            Colors.white,
+            pageColor.withOpacity(0.05),
+            Theme.of(context).scaffoldBackgroundColor,
           ],
         ),
       ),
@@ -137,10 +141,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           Container(
             padding: const EdgeInsets.all(30),
             decoration: BoxDecoration(
-              color: data.color.withOpacity(0.1),
+              color: pageColor.withOpacity(0.1),
               shape: BoxShape.circle,
             ),
-            child: Icon(data.icon, size: 100, color: data.color),
+            child: Icon(data.icon, size: 100, color: pageColor),
           ),
           const SizedBox(height: 60),
           Text(
@@ -150,6 +154,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               fontSize: 32,
               height: 1.2,
               fontWeight: FontWeight.w900,
+              color: isDark ? Colors.white : AppColors.primaryDark,
             ),
           ),
           const SizedBox(height: 20),
@@ -173,7 +178,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       height: 8,
       width: isActive ? 24 : 8,
       decoration: BoxDecoration(
-        color: isActive ? AppColors.primaryDark : Colors.grey.shade300,
+        color: isActive
+            ? AppColors.accent(context)
+            : (AppColors.isDark(context)
+                ? Colors.white24
+                : Colors.grey.shade300),
         borderRadius: BorderRadius.circular(4),
       ),
     );

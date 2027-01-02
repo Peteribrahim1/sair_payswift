@@ -137,15 +137,15 @@ class NewsDetailScreen extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          color: AppColors.buttonColor.withOpacity(0.12),
+                          color: AppColors.accent(context).withOpacity(0.12),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: AppColors.buttonColor.withOpacity(0.3)),
+                          border: Border.all(color: AppColors.accent(context).withOpacity(0.3)),
                         ),
                         child: Text(
                           sourceName,
                           style: AppTextStyles.body.copyWith(
                             fontSize: 12,
-                            color: AppColors.buttonColor,
+                            color: AppColors.accent(context),
                             fontWeight: FontWeight.bold,
                           ),
                         ),

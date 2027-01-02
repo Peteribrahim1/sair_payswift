@@ -91,7 +91,7 @@ class NotificationsScreen extends StatelessWidget {
       default:
         message = 'A transaction of ₦${amount.toStringAsFixed(2)} was processed.';
         icon = Icons.receipt_long;
-        color = AppColors.primaryDark;
+        color = AppColors.accent(context);
     }
 
     return Row(

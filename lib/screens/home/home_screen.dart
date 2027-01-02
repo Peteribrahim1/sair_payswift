@@ -134,59 +134,79 @@ class _HomeScreenState extends State<HomeScreen> {
                     else if (wallet.requireKyc)
                       _KycFormWidget(wallet: wallet)
                     else if (wallet.virtualAccountNumber != null)
-                      Container(
-                        padding: const EdgeInsets.all(20),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).cardColor,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: AppColors.primaryDark.withOpacity(0.1)),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text('Bank Name', style: AppTextStyles.bodySecondary),
-                                Text(wallet.virtualAccountBank ?? '', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600)),
-                              ],
-                            ),
-                            const Divider(height: 24),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text('Account Number', style: AppTextStyles.bodySecondary),
-                                GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () async {
-                                    await Clipboard.setData(ClipboardData(text: wallet.virtualAccountNumber!));
-                                    if (sheetContext.mounted) {
-                                      Navigator.pop(sheetContext);
-                                      AppSnackBar.showSuccess(context, 'Account number copied!');
-                                    }
-                                  },
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(wallet.virtualAccountNumber!, style: AppTextStyles.headlineLight.copyWith(color: AppColors.primaryDark, fontSize: 20)),
-                                      const SizedBox(width: 8),
-                                      const Icon(Icons.copy, size: 18, color: AppColors.primaryDark),
-                                    ],
+                      Builder(builder: (context) {
+                        final accent = AppColors.accent(context);
+                        return Container(
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).cardColor,
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(color: AppColors.softBorder(context)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Bank Name', style: AppTextStyles.bodySecondary),
+                                  const SizedBox(width: 12),
+                                  Flexible(
+                                    child: Text(
+                                      wallet.virtualAccountBank ?? '',
+                                      textAlign: TextAlign.end,
+                                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                            const Divider(height: 24),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text('Account Name', style: AppTextStyles.bodySecondary),
-                                Text(wallet.virtualAccountName ?? '', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600)),
-                              ],
-                            ),
-                          ],
-                        ),
-                      )
+                                ],
+                              ),
+                              const Divider(height: 24),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Account Number', style: AppTextStyles.bodySecondary),
+                                  const SizedBox(width: 12),
+                                  Flexible(
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () async {
+                                        await Clipboard.setData(ClipboardData(text: wallet.virtualAccountNumber!));
+                                        if (sheetContext.mounted) {
+                                          Navigator.pop(sheetContext);
+                                          AppSnackBar.showSuccess(context, 'Account number copied!');
+                                        }
+                                      },
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Text(wallet.virtualAccountNumber!, style: AppTextStyles.headlineLight.copyWith(color: accent, fontSize: 20)),
+                                          const SizedBox(width: 8),
+                                          Icon(Icons.copy, size: 18, color: accent),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const Divider(height: 24),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Text('Account Name', style: AppTextStyles.bodySecondary),
+                                  const SizedBox(width: 12),
+                                  Flexible(
+                                    child: Text(
+                                      wallet.virtualAccountName ?? '',
+                                      textAlign: TextAlign.end,
+                                      style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        );
+                      })
                     else
                       Center(
                         child: Text(
@@ -424,9 +444,9 @@ class _HomeScreenState extends State<HomeScreen> {
             height: 100,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: Theme.of(context).cardColor,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.grey.shade200),
+              border: Border.all(color: Theme.of(context).dividerColor),
             ),
             child: Row(
               children: [
@@ -515,7 +535,11 @@ class _KycFormWidgetState extends State<_KycFormWidget> {
               Expanded(
                 child: Text(
                   'CBN Regulation requires a BVN or NIN to generate your dedicated virtual account.',
-                  style: AppTextStyles.bodySecondary.copyWith(color: Colors.amber.shade900, fontSize: 13),
+                  style: AppTextStyles.bodySecondary.copyWith(
+                      color: AppColors.isDark(context)
+                          ? Colors.amber.shade200
+                          : Colors.amber.shade900,
+                      fontSize: 13),
                 ),
               ),
             ],

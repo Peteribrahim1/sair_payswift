@@ -35,12 +35,15 @@ void main() async {
   // Determine initial route
   final prefs = await SharedPreferences.getInstance();
   final seenOnboarding = prefs.getBool('seen_onboarding') ?? false;
+  final initialThemeMode =
+      ThemeProvider.modeFromString(prefs.getString('theme_mode'));
 
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => WalletProvider()),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        ChangeNotifierProvider(
+            create: (_) => ThemeProvider(initialMode: initialThemeMode)),
       ],
       child: PaySwiftApp(seenOnboarding: seenOnboarding),
     ),

@@ -103,7 +103,6 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       body: SafeArea(
         top: false, // Extend gradient behind status bar
         child: SingleChildScrollView(
@@ -168,7 +167,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   margin: const EdgeInsets.symmetric(horizontal: 24),
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).cardColor,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: const [
                       BoxShadow(
@@ -212,7 +211,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             'Forgot Password?',
                             style: AppTextStyles.body.copyWith(
                               fontWeight: FontWeight.w600,
-                              color: AppColors.primaryDark,
+                              color: AppColors.accent(context),
                             ),
                           ),
                         ),
@@ -250,7 +249,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       'Create one',
                       style: AppTextStyles.body.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primaryDark,
+                        color: AppColors.accent(context),
                       ),
                     ),
                   ),

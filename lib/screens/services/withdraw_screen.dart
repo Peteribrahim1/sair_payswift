@@ -128,9 +128,9 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryDark.withOpacity(0.05),
+                    color: AppColors.softFill(context),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.primaryDark.withOpacity(0.1)),
+                    border: Border.all(color: AppColors.softBorder(context)),
                   ),
                   child: Column(
                     children: [
@@ -138,7 +138,11 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                       const SizedBox(height: 8),
                       Text(
                         '₦${wallet.balance.toStringAsFixed(2)}',
-                        style: AppTextStyles.headlineDark.copyWith(fontSize: 28),
+                        style: AppTextStyles.headlineDark.copyWith(
+                            fontSize: 28,
+                            color: AppColors.isDark(context)
+                                ? Colors.white
+                                : AppColors.primaryDark),
                       ),
                     ],
                   ),
@@ -151,10 +155,18 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                 TextField(
                   controller: _amountController,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  style: AppTextStyles.headlineDark.copyWith(fontSize: 24),
+                  style: AppTextStyles.headlineDark.copyWith(
+                      fontSize: 24,
+                      color: AppColors.isDark(context)
+                          ? Colors.white
+                          : AppColors.primaryDark),
                   decoration: InputDecoration(
                     prefixText: '₦ ',
-                    prefixStyle: AppTextStyles.headlineDark.copyWith(fontSize: 24),
+                    prefixStyle: AppTextStyles.headlineDark.copyWith(
+                        fontSize: 24,
+                        color: AppColors.isDark(context)
+                            ? Colors.white
+                            : AppColors.primaryDark),
                     hintText: '0.00',
                     hintStyle: TextStyle(color: Colors.grey.shade400, fontSize: 24),
                     filled: true,
@@ -169,7 +181,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                     ),
                     focusedBorder: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(16),
-                      borderSide: const BorderSide(color: AppColors.primaryDark),
+                      borderSide: BorderSide(color: AppColors.accent(context)),
                     ),
                     contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
                   ),
@@ -198,7 +210,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                           });
                         });
                       },
-                      child: Text('Manage', style: TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.bold)),
+                      child: Text('Manage', style: TextStyle(color: AppColors.accent(context), fontWeight: FontWeight.bold)),
                     ),
                   ],
                 ),
@@ -252,8 +264,8 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                               children: [
                                 CircleAvatar(
                                   radius: 14,
-                                  backgroundColor: AppColors.primaryDark.withOpacity(0.1),
-                                  child: Text(account['logo']!, style: const TextStyle(fontSize: 12, color: AppColors.primaryDark, fontWeight: FontWeight.bold)),
+                                  backgroundColor: AppColors.accent(context).withOpacity(0.1),
+                                  child: Text(account['logo']!, style: TextStyle(fontSize: 12, color: AppColors.accent(context), fontWeight: FontWeight.bold)),
                                 ),
                                 const SizedBox(width: 12),
                                 Column(

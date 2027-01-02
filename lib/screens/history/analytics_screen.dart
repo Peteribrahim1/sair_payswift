@@ -67,7 +67,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         barRods: [
           BarChartRodData(
             toY: dailyTotals[i]!,
-            color: AppColors.primaryDark,
+            color: AppColors.accent(context),
             width: 16,
             borderRadius: BorderRadius.circular(4),
           ),
@@ -173,7 +173,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _buildPieChart(Map<String, double> data) {
-    final colors = [AppColors.primaryDark, Colors.orange, AppColors.mtnYellow, Colors.teal, Colors.purple];
+    final colors = [AppColors.accent(context), Colors.orange, AppColors.mtnYellow, Colors.teal, Colors.purple];
     int i = 0;
 
     return Container(
@@ -264,7 +264,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       case 'AIRTIME': icon = Icons.phone_android; color = AppColors.mtnYellow; break;
       case 'DATA': icon = Icons.wifi; color = Colors.orange; break;
       case 'BILL': icon = Icons.lightbulb_outline; color = Colors.teal; break;
-      default: icon = Icons.category; color = AppColors.primaryDark;
+      default: icon = Icons.category; color = AppColors.accent(context);
     }
 
     return Container(

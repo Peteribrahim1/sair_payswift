@@ -225,7 +225,7 @@ class TransactionHistoryScreen extends StatelessWidget {
         break;
       default:
         icon = Icons.receipt_long;
-        color = AppColors.primaryDark;
+        color = AppColors.accent(context);
     }
 
     return GestureDetector(
@@ -297,7 +297,7 @@ class TransactionHistoryScreen extends StatelessWidget {
                     'Completed',
                     style: TextStyle(
                       fontSize: 10,
-                      color: Colors.green.shade700,
+                      color: AppColors.successText(context),
                       fontWeight: FontWeight.w600,
                     ),
                   ),

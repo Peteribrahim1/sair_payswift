@@ -191,8 +191,8 @@ class _BankAccountsScreenState extends State<BankAccountsScreen> {
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                     leading: CircleAvatar(
-                      backgroundColor: AppColors.primaryDark.withOpacity(0.1),
-                      child: Text(acc['logo']!, style: const TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.bold)),
+                      backgroundColor: AppColors.accent(context).withOpacity(0.1),
+                      child: Text(acc['logo']!, style: TextStyle(color: AppColors.accent(context), fontWeight: FontWeight.bold)),
                     ),
                     title: Text(acc['bank']!, style: AppTextStyles.body.copyWith(fontWeight: FontWeight.bold)),
                     subtitle: Column(

@@ -664,22 +664,28 @@ class _NewsScreenState extends State<NewsScreen> {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                       decoration: BoxDecoration(
-                        color: AppColors.primaryDark,
+                        color: AppColors.accent(context),
                         borderRadius: BorderRadius.circular(20),
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             'Read more',
                             style: TextStyle(
-                              color: Colors.white,
+                              color: AppColors.isDark(context)
+                                  ? const Color(0xFF042F2E)
+                                  : Colors.white,
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
-                          SizedBox(width: 4),
-                          Icon(Icons.arrow_forward, size: 12, color: Colors.white),
+                          const SizedBox(width: 4),
+                          Icon(Icons.arrow_forward,
+                              size: 12,
+                              color: AppColors.isDark(context)
+                                  ? const Color(0xFF042F2E)
+                                  : Colors.white),
                         ],
                       ),
                     ),

@@ -263,8 +263,8 @@ class _CableTvScreenState extends State<CableTvScreen> {
                     .map((p) => ListTile(
                           title: Text(p, style: AppTextStyles.body),
                           leading: _selectedProvider == p
-                              ? const Icon(Icons.check_circle,
-                                  color: AppColors.primaryDark)
+                              ? Icon(Icons.check_circle,
+                                  color: AppColors.accent(context))
                               : const Icon(Icons.circle_outlined,
                                   color: Colors.grey),
                           onTap: () {
@@ -332,11 +332,11 @@ class _CableTvScreenState extends State<CableTvScreen> {
                       '₦${(plan['amount'] as double).toStringAsFixed(0)}',
                       style: AppTextStyles.body.copyWith(
                           fontWeight: FontWeight.bold,
-                          color: AppColors.primaryDark),
+                          color: AppColors.accent(context)),
                     ),
                     leading: isSelected
-                        ? const Icon(Icons.check_circle,
-                            color: AppColors.primaryDark)
+                        ? Icon(Icons.check_circle,
+                            color: AppColors.accent(context))
                         : const Icon(Icons.circle_outlined, color: Colors.grey),
                     onTap: () {
                       setState(() => _selectedCablePlan = plan);
@@ -408,8 +408,8 @@ class _CableTvScreenState extends State<CableTvScreen> {
                   label: Text(_isVerifying ? 'Verifying Card...' : 'Verify Smart Card'),
                   style: OutlinedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 12),
-                    foregroundColor: AppColors.primaryDark,
-                    side: const BorderSide(color: AppColors.primaryDark, width: 1.5),
+                    foregroundColor: AppColors.accent(context),
+                    side: BorderSide(color: AppColors.accent(context), width: 1.5),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                   ),
                 ),
@@ -419,9 +419,9 @@ class _CableTvScreenState extends State<CableTvScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.green.shade50,
+                  color: AppColors.successFill(context),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.green.shade200),
+                  border: Border.all(color: AppColors.successBorder(context)),
                 ),
                 child: Row(
                   children: [
@@ -431,7 +431,7 @@ class _CableTvScreenState extends State<CableTvScreen> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Card Verified', style: TextStyle(fontSize: 12, color: Colors.green.shade700)),
+                          Text('Card Verified', style: TextStyle(fontSize: 12, color: AppColors.successText(context))),
                           const SizedBox(height: 2),
                           Text(
                               _verifiedName.isEmpty
@@ -523,7 +523,7 @@ class _CableTvScreenState extends State<CableTvScreen> {
                 Text(
                   'Powered by VTPass — Real payment processing',
                   style: AppTextStyles.bodySecondary
-                      .copyWith(color: Colors.green.shade700, fontSize: 12),
+                      .copyWith(color: AppColors.successText(context), fontSize: 12),
                 ),
               ]),
             ),

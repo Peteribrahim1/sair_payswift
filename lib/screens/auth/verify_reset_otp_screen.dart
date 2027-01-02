@@ -58,11 +58,13 @@ class _VerifyResetOtpScreenState extends State<VerifyResetOtpScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        iconTheme: IconThemeData(
+            color: AppColors.isDark(context)
+                ? Colors.white
+                : AppColors.textPrimary),
       ),
       body: SafeArea(
         child: SingleChildScrollView(

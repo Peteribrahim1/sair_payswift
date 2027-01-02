@@ -23,11 +23,14 @@ class AppTheme {
     textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme),
   );
 
+  static const Color _darkCard = Color(0xFF0F172A);
+  static const Color _darkAccent = Color(0xFF5EEAD4);
+
   static final ThemeData darkTheme = ThemeData(
     brightness: Brightness.dark,
     scaffoldBackgroundColor: const Color(0xFF020617), // Premium Slate 950
-    primaryColor: const Color(0xFF0F172A), // Premium Slate 900
-    cardColor: const Color(0xFF0F172A), // Premium Slate 900
+    primaryColor: _darkCard, // Premium Slate 900
+    cardColor: _darkCard, // Premium Slate 900
     appBarTheme: const AppBarTheme(
       backgroundColor: Color(0xFF020617), // Deep midnight for app bar
       iconTheme: IconThemeData(color: Colors.white),
@@ -35,11 +38,20 @@ class AppTheme {
       centerTitle: true,
     ),
     colorScheme: const ColorScheme.dark(
-      primary: Color(0xFF0F172A),
+      primary: _darkAccent, // visible focus / accent color on dark surfaces
+      onPrimary: Color(0xFF042F2E),
       secondary: AppColors.buttonColor,
-      surface: Color(0xFF0F172A),
+      surface: _darkCard,
     ),
     dividerColor: Colors.white.withOpacity(0.06),
+    dialogTheme: const DialogThemeData(
+      backgroundColor: _darkCard,
+      surfaceTintColor: Colors.transparent,
+    ),
+    bottomSheetTheme: const BottomSheetThemeData(
+      backgroundColor: _darkCard,
+      surfaceTintColor: Colors.transparent,
+    ),
     textTheme: GoogleFonts.interTextTheme(ThemeData.dark().textTheme).apply(
       bodyColor: const Color(0xFFF8FAFC), // Slate 50
       displayColor: const Color(0xFFF8FAFC),

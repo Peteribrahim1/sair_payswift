@@ -137,34 +137,37 @@ class ProfileScreen extends StatelessWidget {
                               style: AppTextStyles.bodySecondary.copyWith(fontSize: 12),
                             ),
                             const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: AppColors.buttonColor.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: AppColors.buttonColor.withOpacity(0.3)),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.account_balance_wallet, size: 13, color: AppColors.buttonColor),
-                                  const SizedBox(width: 5),
-                                  Text(
-                                    '₦${wallet.balance.toStringAsFixed(2)}',
-                                    style: AppTextStyles.body.copyWith(
-                                      fontSize: 12,
-                                      color: AppColors.buttonColor,
-                                      fontWeight: FontWeight.bold,
+                            Builder(builder: (context) {
+                              final chipColor = AppColors.accent(context);
+                              return Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: chipColor.withOpacity(0.12),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(color: chipColor.withOpacity(0.3)),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.account_balance_wallet, size: 13, color: chipColor),
+                                    const SizedBox(width: 5),
+                                    Text(
+                                      '₦${wallet.balance.toStringAsFixed(2)}',
+                                      style: AppTextStyles.body.copyWith(
+                                        fontSize: 12,
+                                        color: chipColor,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                                  ],
+                                ),
+                              );
+                            }),
                           ],
                         ),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.edit, color: AppColors.buttonColor),
+                        icon: Icon(Icons.edit, color: AppColors.accent(context)),
                         onPressed: () {
                           Navigator.push(
                             context,
@@ -195,9 +198,9 @@ class ProfileScreen extends StatelessWidget {
                       //    context, 'Bank Accounts', Icons.account_balance),
                       // const Divider(height: 1),
                       ListTile(
-                        leading: const Icon(Icons.verified_user, color: AppColors.buttonColor),
+                        leading: Icon(Icons.verified_user, color: AppColors.accent(context)),
                         title: Text('KYC Verification', style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600)),
-                        subtitle: Text('Status: ${wallet.kycVerified ? 'VERIFIED' : wallet.kycStatus}', style: TextStyle(color: wallet.kycVerified ? Colors.green : Colors.orange)),
+                        subtitle: Text('Status: ${wallet.kycVerified ? 'VERIFIED' : wallet.kycStatus}', style: TextStyle(color: wallet.kycVerified ? (AppColors.isDark(context) ? const Color(0xFF86EFAC) : Colors.green) : Colors.orange)),
                         trailing: const Icon(Icons.chevron_right, color: Colors.grey),
                         onTap: () {
                           if (wallet.kycVerified) {
@@ -218,15 +221,15 @@ class ProfileScreen extends StatelessWidget {
                             style: AppTextStyles.body
                                 .copyWith(fontWeight: FontWeight.w600)),
                         secondary: Icon(Icons.dark_mode,
-                            color: themeProvider.isDarkMode
-                                ? Colors.white
+                            color: AppColors.isDark(context)
+                                ? Colors.tealAccent
                                 : AppColors.primaryDark),
-                        value: themeProvider.isDarkMode,
+                        value: AppColors.isDark(context),
                         onChanged: (value) {
                           themeProvider.toggleTheme(value);
                         },
-                        activeColor: themeProvider.isDarkMode ? Colors.tealAccent : AppColors.primaryDark,
-                        activeTrackColor: themeProvider.isDarkMode ? Colors.teal.withOpacity(0.5) : null,
+                        activeColor: Colors.tealAccent,
+                        activeTrackColor: Colors.teal.withOpacity(0.5),
                       ),
                     ],
                   ),

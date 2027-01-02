@@ -170,7 +170,7 @@ class _BuyAirtimeScreenState extends State<BuyAirtimeScreen> {
                   Text(
                     'Powered by VTPass — Real airtime delivery',
                     style: AppTextStyles.bodySecondary.copyWith(
-                      color: Colors.green.shade700,
+                      color: AppColors.successText(context),
                       fontSize: 12,
                     ),
                   ),

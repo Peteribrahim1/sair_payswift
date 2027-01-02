@@ -94,7 +94,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
       body: SafeArea(
         top: false, // Extend gradient behind status bar
         child: SingleChildScrollView(
@@ -157,7 +156,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   margin: const EdgeInsets.symmetric(horizontal: 24),
                   padding: const EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: Theme.of(context).cardColor,
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: const [
                       BoxShadow(
@@ -244,7 +243,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       'Log in',
                       style: AppTextStyles.body.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: AppColors.primaryDark,
+                        color: AppColors.accent(context),
                       ),
                     ),
                   ),

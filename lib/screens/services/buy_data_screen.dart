@@ -271,7 +271,7 @@ class _BuyDataScreenState extends State<BuyDataScreen> {
         child: Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: Theme.of(context).cardColor,
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withOpacity(0.05),
@@ -484,7 +484,7 @@ class _BuyDataScreenState extends State<BuyDataScreen> {
                   Text(
                     'Live plans from VTPass — Real data delivery',
                     style: AppTextStyles.bodySecondary.copyWith(
-                        color: Colors.green.shade700, fontSize: 12),
+                        color: AppColors.successText(context), fontSize: 12),
                   ),
                 ],
               ),
@@ -566,7 +566,11 @@ class _BuyDataScreenState extends State<BuyDataScreen> {
                 child: Text(
                   'SME Data',
                   style: AppTextStyles.body.copyWith(
-                    color: _isSmeSelected ? Colors.white : Colors.grey.shade700,
+                    color: _isSmeSelected
+                        ? Colors.white
+                        : (Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white70
+                            : Colors.grey.shade700),
                     fontWeight: _isSmeSelected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
@@ -603,7 +607,11 @@ class _BuyDataScreenState extends State<BuyDataScreen> {
                 child: Text(
                   'Standard Data',
                   style: AppTextStyles.body.copyWith(
-                    color: !_isSmeSelected ? Colors.white : Colors.grey.shade700,
+                    color: !_isSmeSelected
+                        ? Colors.white
+                        : (Theme.of(context).brightness == Brightness.dark
+                            ? Colors.white70
+                            : Colors.grey.shade700),
                     fontWeight: !_isSmeSelected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),

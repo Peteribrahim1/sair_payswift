@@ -290,10 +290,10 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.buttonColor.withOpacity(0.12),
+                color: AppColors.accent(context).withOpacity(0.12),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, color: AppColors.buttonColor, size: 28),
+              child: Icon(icon, color: AppColors.accent(context), size: 28),
             ),
             const SizedBox(height: 12),
             Text(
@@ -386,7 +386,7 @@ class _HelpSupportScreenState extends State<HelpSupportScreen> {
         question,
         style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w600, fontSize: 14),
       ),
-      iconColor: AppColors.buttonColor,
+      iconColor: AppColors.accent(context),
       collapsedIconColor: isDark ? Colors.white70 : AppColors.primaryDark,
       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       expandedCrossAxisAlignment: CrossAxisAlignment.start,

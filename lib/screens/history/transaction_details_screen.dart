@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_text_styles.dart';
 import '../profile/help_support_screen.dart';
@@ -34,6 +35,64 @@ class TransactionDetailsScreen extends StatelessWidget {
       case 'FUND':           return Icons.account_balance_wallet;
       case 'WITHDRAW':       return Icons.account_balance;
       default:               return Icons.receipt_long;
+    }
+  }
+
+  String _buildReceiptText({
+    required String type,
+    required double amount,
+    required DateTime date,
+    required bool isCredit,
+    required String displayRef,
+    String? phone,
+    String? network,
+    String? reference,
+    String? units,
+    String? token,
+  }) {
+    final lines = <String>[
+      'GreenRain Transaction Receipt',
+      '--------------------------------',
+      'Transaction Type: ${_humanizeType(type)}',
+      'Amount: ${isCredit ? '+' : '-'} ₦${amount.toStringAsFixed(2)}',
+      'Status: Completed',
+      'Date: ${date.day}/${date.month}/${date.year}',
+      'Time: ${date.hour}:${date.minute.toString().padLeft(2, '0')}',
+      'Payment Method: Wallet',
+    ];
+    if (phone != null && phone.isNotEmpty) lines.add('Recipient Phone: $phone');
+    if (network != null && network.isNotEmpty) lines.add('Network / Provider: $network');
+    if (units != null && units.isNotEmpty && units != 'null') {
+      lines.add(
+          'Units: ${units.toLowerCase().contains('kwh') ? units : '$units kWh'}');
+    }
+    if (token != null && token.isNotEmpty) lines.add('Token: $token');
+    if (reference != null && reference.isNotEmpty) {
+      lines.add('VTPass Ref: $reference');
+    }
+    lines.add('Transaction ID: $displayRef');
+    lines.add('--------------------------------');
+    lines.add('Powered by GreenRain');
+    return lines.join('\n');
+  }
+
+  Future<void> _shareReceipt(BuildContext context, String text) async {
+    try {
+      await SharePlus.instance.share(
+        ShareParams(text: text, subject: 'GreenRain Transaction Receipt'),
+      );
+    } catch (_) {
+      await Clipboard.setData(ClipboardData(text: text));
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+                'Could not open share sheet — receipt copied to clipboard.'),
+            backgroundColor: AppColors.primaryDark,
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
     }
   }
 
@@ -75,7 +134,7 @@ class TransactionDetailsScreen extends StatelessWidget {
           children: [
             Container(
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(24),
               ),
               child: Column(
@@ -102,7 +161,11 @@ class TransactionDetailsScreen extends StatelessWidget {
                   Text(
                     '${isCredit ? '+' : '-'} ₦${amount.toStringAsFixed(2)}',
                     style: AppTextStyles.headlineDark.copyWith(
-                        fontSize: 32, fontWeight: FontWeight.w900),
+                        fontSize: 32,
+                        fontWeight: FontWeight.w900,
+                        color: AppColors.isDark(context)
+                            ? Colors.white
+                            : AppColors.primaryDark),
                   ),
                   const SizedBox(height: 28),
 
@@ -116,7 +179,7 @@ class TransactionDetailsScreen extends StatelessWidget {
                           child: Container(
                             color: i % 2 == 0
                                 ? Colors.transparent
-                                : Colors.grey.shade300,
+                                : Theme.of(context).dividerColor,
                             height: 1,
                           ),
                         ),
@@ -181,7 +244,7 @@ class TransactionDetailsScreen extends StatelessWidget {
                     },
                     child: Text('Need help with this transaction?',
                         style: AppTextStyles.body.copyWith(
-                            color: AppColors.primaryDark,
+                            color: AppColors.accent(context),
                             fontWeight: FontWeight.w600)),
                   ),
                   const SizedBox(height: 24),
@@ -195,7 +258,21 @@ class TransactionDetailsScreen extends StatelessWidget {
               children: [
                 Expanded(
                   child: ElevatedButton.icon(
-                    onPressed: () {},
+                    onPressed: () => _shareReceipt(
+                      context,
+                      _buildReceiptText(
+                        type: type,
+                        amount: amount,
+                        date: date,
+                        isCredit: isCredit,
+                        displayRef: displayRef,
+                        phone: phone,
+                        network: network,
+                        reference: reference,
+                        units: units,
+                        token: token,
+                      ),
+                    ),
                     icon: const Icon(Icons.share_outlined, size: 18),
                     label: const Text('Share Receipt'),
                     style: ElevatedButton.styleFrom(

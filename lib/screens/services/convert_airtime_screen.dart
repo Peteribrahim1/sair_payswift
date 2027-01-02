@@ -55,7 +55,7 @@ class _ConvertAirtimeScreenState extends State<ConvertAirtimeScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.build_circle_outlined, color: AppColors.primaryDark, size: 64),
+            Icon(Icons.build_circle_outlined, color: AppColors.accent(context), size: 64),
             const SizedBox(height: 16),
             Text('Coming Soon!', style: AppTextStyles.subtitle),
             const SizedBox(height: 12),
@@ -96,16 +96,16 @@ class _ConvertAirtimeScreenState extends State<ConvertAirtimeScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.info_outline, color: AppColors.primaryDark, size: 64),
+            Icon(Icons.info_outline, color: AppColors.accent(context), size: 64),
             const SizedBox(height: 16),
             Text('Action Required', style: AppTextStyles.subtitle),
             const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.grey.shade100,
+                color: AppColors.softFill(context),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: Colors.grey.shade300),
+                border: Border.all(color: AppColors.softBorder(context)),
               ),
               child: Text(
                 instructions,
@@ -167,15 +167,14 @@ class _ConvertAirtimeScreenState extends State<ConvertAirtimeScreen> {
             Container(
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: AppColors.primaryDark.withOpacity(0.06),
+                color: AppColors.softFill(context),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                    color: AppColors.primaryDark.withOpacity(0.15)),
+                border: Border.all(color: AppColors.softBorder(context)),
               ),
               child: Row(
                 children: [
                   Icon(Icons.info_outline,
-                      size: 18, color: AppColors.primaryDark.withOpacity(0.7)),
+                      size: 18, color: AppColors.accent(context)),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
@@ -271,7 +270,8 @@ class _ConvertAirtimeScreenState extends State<ConvertAirtimeScreen> {
                       Text(
                         '₦ ${_payout.toStringAsFixed(2)}',
                         style: AppTextStyles.headlineDark.copyWith(
-                            fontSize: 22, color: Colors.green.shade700),
+                            fontSize: 22,
+                            color: AppColors.successText(context)),
                       ),
                     ],
                   ),
